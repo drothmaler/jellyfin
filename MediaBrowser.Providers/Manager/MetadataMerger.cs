@@ -598,7 +598,11 @@ public class MetadataMerger<TItemType, TIdType>
 
         if (replaceData || string.IsNullOrEmpty(target.CustomRating))
         {
-            target.CustomRating = source.CustomRating;
+            // Safeguard against incoming data erasing the custom rating set by the user
+            if (!string.IsNullOrEmpty(source.CustomRating))
+            {
+                target.CustomRating = source.CustomRating;
+            }
         }
 
         if (replaceData || string.IsNullOrEmpty(target.Tagline))

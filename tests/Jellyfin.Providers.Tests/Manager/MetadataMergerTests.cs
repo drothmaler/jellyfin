@@ -89,6 +89,26 @@ public class MetadataMergerTests
         Assert.Equal(0, result.Failures);
     }
 
+    [Theory]
+    [InlineData(null, "FSK-6")]
+    [InlineData("FSK-12", "FSK-12")]
+    public async Task RunProviders_ReplaceAll_OnlyReplacesCustomRatingWithValue(string? localRating, string expected)
+    {
+        var item = new Movie { Overview = "old", CustomRating = "FSK-6" };
+        var options = CreateOptions(MetadataRefreshMode.FullRefresh);
+        options.ReplaceAllMetadata = true;
+        options.RemoveOldMetadata = true;
+
+        await RunCancellableAsync(
+            _merger,
+            item,
+            [CreateLocal("local", new Movie { CustomRating = localRating }), CreateRemote("remote", new Movie { OfficialRating = "FSK-16" })],
+            TestContext.Current.CancellationToken,
+            options);
+
+        Assert.Equal((null, "FSK-16", expected), (item.Overview, item.OfficialRating, item.CustomRating));
+    }
+
     [Fact]
     public async Task RunProviders_IdFound_NextProviderReceivesIt()
     {
@@ -203,11 +223,11 @@ public class MetadataMergerTests
     private static Task<RefreshResult> RunAsync(MetadataMerger<Movie, MovieInfo> merger, Movie item, params IMetadataProvider[] providers)
         => RunCancellableAsync(merger, item, providers, TestContext.Current.CancellationToken);
 
-    private static Task<RefreshResult> RunCancellableAsync(MetadataMerger<Movie, MovieInfo> merger, Movie item, IMetadataProvider[] providers, CancellationToken cancellationToken)
+    private static Task<RefreshResult> RunCancellableAsync(MetadataMerger<Movie, MovieInfo> merger, Movie item, IMetadataProvider[] providers, CancellationToken cancellationToken, MetadataRefreshOptions? options = null)
         => merger.RunProvidersAsync(
             new MetadataResult<Movie> { Item = item },
             new MovieInfo(),
-            CreateOptions(MetadataRefreshMode.Default),
+            options ?? CreateOptions(MetadataRefreshMode.Default),
             providers,
             new ItemImageProvider(NullLogger.Instance, Mock.Of<IProviderManager>(), Mock.Of<IFileSystem>()),
             isSavingMetadata: false,

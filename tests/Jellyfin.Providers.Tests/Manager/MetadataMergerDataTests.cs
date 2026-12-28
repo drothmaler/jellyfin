@@ -81,7 +81,7 @@ namespace Jellyfin.Providers.Tests.Manager
         [InlineData("Name", MetadataField.Name, false)]
         [InlineData("OriginalTitle", null)]
         [InlineData("OfficialRating", MetadataField.OfficialRating)]
-        [InlineData("CustomRating")]
+        [InlineData("CustomRating", null, false)]
         [InlineData("Tagline")]
         [InlineData("Overview", MetadataField.Overview)]
         [InlineData("DisplayOrder", null, false)]
